@@ -49,7 +49,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.25.0'
+          go-version: '1.26'
           cache: true
 
       - name: Download dependencies
@@ -194,14 +194,14 @@ jobs:
             # 8389…_wa-api) that would block --force-recreate with a name
             # conflict. Only targets the prefixed form, never the clean
             # 'wa-api' the deploy manages.
-            docker ps -a --format '{{.ID}} {{.Names}}' | awk '\$2 ~ /_wa-api\$/ {print \$1}' | xargs -r docker rm -f || true
+            docker ps -a --format '{{.ID}} {{.Names}}' | awk '\$2 ~ /_(genfity-)?wa-api\$/ {print \$1}' | xargs -r docker rm -f || true
 
             docker compose up -d --force-recreate
 
             # Verify the running container is the pushed commit (health check
             # alone can't tell stale from fresh).
             EXPECTED="${{ github.sha }}"
-            RUNNING=\$(docker inspect wa-api --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
+            RUNNING=\$(docker inspect genfity-wa-api --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')
             echo "Expected: \$EXPECTED  Running: \$RUNNING"
             if [ "\$RUNNING" != "\$EXPECTED" ]; then echo "❌ revision mismatch"; exit 1; fi
             echo "✅ Running revision matches deployed commit"
@@ -233,7 +233,7 @@ jobs:
             done
 
             echo "❌ Health check failed!"
-            docker logs wa-api --tail 50
+            docker logs genfity-wa-api --tail 50
             exit 1
           ENDSSH
 
