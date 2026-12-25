@@ -33,16 +33,23 @@ func TestFormatBlocklist(t *testing.T) {
 		if !ok1 || !ok2 {
 			t.Fatalf("parseJID failed: ok1=%v ok2=%v", ok1, ok2)
 		}
-		bl := &types.Blocklist{DHash: "1234567890", JIDs: []types.JID{j1, j2}}
+		lid1 := types.NewJID("100000000000001", types.HiddenUserServer)
+		lid2 := types.NewJID("100000000000002", types.HiddenUserServer)
+		lid3 := types.NewJID("100000000000003", types.HiddenUserServer)
+		bl := &types.Blocklist{DHash: "1234567890", Items: []types.BlocklistItem{
+			{LID: lid1, PN: j1}, {LID: lid2, PN: j2}, {LID: lid3},
+		}}
+		// Phone number when known, LID otherwise.
+		want := []string{j1.String(), j2.String(), lid3.String()}
 
 		got := formatBlocklist(bl)
 		jids := got["Blocklist"].([]string)
-		if len(jids) != len(bl.JIDs) {
-			t.Fatalf("len(Blocklist) = %d; want %d", len(jids), len(bl.JIDs))
+		if len(jids) != len(want) {
+			t.Fatalf("len(Blocklist) = %d; want %d", len(jids), len(want))
 		}
-		for i := range bl.JIDs {
-			if jids[i] != bl.JIDs[i].String() {
-				t.Errorf("Blocklist[%d] = %q; want %q", i, jids[i], bl.JIDs[i].String())
+		for i := range want {
+			if jids[i] != want[i] {
+				t.Errorf("Blocklist[%d] = %q; want %q", i, jids[i], want[i])
 			}
 		}
 		if got["DHash"] != "1234567890" {
